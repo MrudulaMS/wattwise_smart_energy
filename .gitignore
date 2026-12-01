@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Build output
+dist/
+
+# Environment variables & local databases (never commit secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+backend/*.db
+*.sqlite
+*.sqlite3
+
+# Editor / OS files
+.DS_Store
+Thumbs.db
+# Additional environment protection
+.env.*
+!.env.example
+backend/.env.*
+!backend/.env.example

@@ -1,0 +1,28 @@
+create index if not exists idx_profiles_user_id on public.profiles(user_id);
+create index if not exists idx_rooms_user_id on public.rooms(user_id);
+create index if not exists idx_appliances_user_id on public.appliances(user_id);
+create index if not exists idx_appliances_room_id on public.appliances(room_id);
+create index if not exists idx_readings_user_date on public.energy_readings(user_id, reading_date desc);
+create index if not exists idx_readings_room_id on public.energy_readings(room_id);
+create index if not exists idx_readings_appliance_id on public.energy_readings(appliance_id);
+create index if not exists idx_predictions_user_created on public.bill_predictions(user_id, created_at desc);
+create index if not exists idx_monthly_bills_user_month on public.monthly_bills(user_id, billing_month desc);
+
+alter table public.profiles drop constraint if exists ck_profiles_rate; alter table public.profiles add constraint ck_profiles_rate check (default_rate_per_unit >= 0);
+alter table public.profiles drop constraint if exists ck_profiles_members; alter table public.profiles add constraint ck_profiles_members check (household_members >= 1 and household_members <= 30);
+alter table public.rooms drop constraint if exists ck_rooms_type; alter table public.rooms add constraint ck_rooms_type check (room_type in ('Living Room', 'Kitchen', 'Bedroom', 'Dining Room', 'Bathroom', 'Other'));
+alter table public.appliances drop constraint if exists ck_appliances_type; alter table public.appliances add constraint ck_appliances_type check (appliance_type in ('AC', 'Refrigerator', 'Television', 'Washing Machine', 'Ceiling Fan', 'Lights', 'Water Heater', 'Other'));
+alter table public.appliances drop constraint if exists ck_appliances_watts; alter table public.appliances add constraint ck_appliances_watts check (rated_power_watts >= 0);
+alter table public.appliances drop constraint if exists ck_appliances_hours; alter table public.appliances add constraint ck_appliances_hours check (estimated_hours_per_day >= 0 and estimated_hours_per_day <= 24);
+alter table public.appliances drop constraint if exists ck_appliances_days; alter table public.appliances add constraint ck_appliances_days check (estimated_days_per_month >= 0 and estimated_days_per_month <= 31);
+alter table public.energy_readings drop constraint if exists ck_readings_kwh; alter table public.energy_readings add constraint ck_readings_kwh check (consumption_kwh >= 0);
+alter table public.energy_readings drop constraint if exists ck_readings_source; alter table public.energy_readings add constraint ck_readings_source check (source in ('manual_entry', 'appliance_estimate'));
+alter table public.bill_predictions drop constraint if exists ck_predictions_units; alter table public.bill_predictions add constraint ck_predictions_units check (units_kwh >= 0);
+alter table public.bill_predictions drop constraint if exists ck_predictions_days; alter table public.bill_predictions add constraint ck_predictions_days check (billing_days >= 1 and billing_days <= 365);
+alter table public.bill_predictions drop constraint if exists ck_predictions_rate; alter table public.bill_predictions add constraint ck_predictions_rate check (rate_per_unit >= 0);
+alter table public.bill_predictions drop constraint if exists ck_predictions_fixed; alter table public.bill_predictions add constraint ck_predictions_fixed check (fixed_charge >= 0);
+alter table public.bill_predictions drop constraint if exists ck_predictions_prev; alter table public.bill_predictions add constraint ck_predictions_prev check (previous_month_units is null or previous_month_units >= 0);
+alter table public.monthly_bills drop constraint if exists ck_bills_month; alter table public.monthly_bills add constraint ck_bills_month check (billing_month ~ '^\d{4}-(0[1-9]|1[0-2])$');
+alter table public.monthly_bills drop constraint if exists ck_bills_units; alter table public.monthly_bills add constraint ck_bills_units check (units_consumed >= 0);
+alter table public.monthly_bills drop constraint if exists ck_bills_amount; alter table public.monthly_bills add constraint ck_bills_amount check (actual_bill_amount >= 0);
+alter table public.monthly_bills drop constraint if exists uq_monthly_bills_user_month; alter table public.monthly_bills add constraint uq_monthly_bills_user_month unique (user_id, billing_month);
