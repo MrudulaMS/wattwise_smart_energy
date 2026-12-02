@@ -23,7 +23,7 @@ import app.models.entities  # noqa: F401 - register ORM models before create_all
 async def lifespan(_: FastAPI):
     settings = get_settings()
     # Auto-create tables in local SQLite dev/test; in Supabase PostgreSQL, schema.sql handles tables & RLS
-    if settings.DATABASE_URL.startswith("sqlite"):
+    if settings.DATABASE_URL.startswith("sqlite") and not settings.is_production:
         Base.metadata.create_all(bind=engine)
     yield
 
