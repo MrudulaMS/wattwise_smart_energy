@@ -43,7 +43,11 @@ def _build_engine():
         db_url = _strip_sslmode_query(db_url)
         host = (urlparse(db_url).hostname or "").lower()
         if host not in {"localhost", "127.0.0.1"}:
-            connect_args = {"ssl_context": ssl.create_default_context()}
+            # Supabase PgBouncer pooler uses a custom CA chain not in the default serverless trust store
+            ssl_context = ssl.create_default_context()
+            ssl_context.check_hostname = False
+            ssl_context.verify_mode = ssl.CERT_NONE
+            connect_args = {"ssl_context": ssl_context}
 
     return create_engine(
         db_url,
