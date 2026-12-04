@@ -71,15 +71,9 @@ async function request<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  if (!API_BASE_URL) {
-    throw new ApiError(
-      'Backend API URL is not configured. Set VITE_API_BASE_URL in your deployment environment.',
-      0
-    );
-  }
-
   let response: Response;
   try {
+    // When API_BASE_URL is empty in production, requests target same-origin /api/* on Vercel
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
